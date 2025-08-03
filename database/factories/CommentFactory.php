@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Models\Task;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -17,7 +19,10 @@ class CommentFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'commentable_id' => $this->faker->boolean ? Task::factory() : User::factory(),
+            'commentable_type' => $this->faker->randomElement(['App\Models\Task', 'App\Models\User']),
+            'user_id' => User::factory(),
+            'comment' => $this->faker->paragraph,
         ];
     }
 }

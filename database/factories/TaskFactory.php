@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\TaskStatusEnum;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -17,7 +19,12 @@ class TaskFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'created_by_id' => User::factory(),
+            'assigned_to_id' => $this->faker->boolean ? User::factory() : null,
+            'title' => $this->faker->sentence,
+            'description' => $this->faker->paragraph,
+            'status' => $this->faker->randomElement(TaskStatusEnum::values()),
+            'due_date' => $this->faker->dateTimeBetween('now', '+1 month'),
         ];
     }
 }

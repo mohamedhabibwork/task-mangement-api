@@ -3,17 +3,21 @@
 namespace App\Policies;
 
 use App\Models\Comment;
+use App\Models\Task;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
+use Illuminate\Auth\Access\HandlesAuthorization;
 
 class CommentPolicy
 {
+    use HandlesAuthorization;
+
     /**
      * Determine whether the user can view any models.
      */
-    public function viewAny(User $user): bool
+    public function viewAny(User $user, Task $task): bool
     {
-        return false;
+        return $user->id === $task->created_by_id || 
+               $user->id === $task->assigned_to_id;
     }
 
     /**
@@ -21,15 +25,18 @@ class CommentPolicy
      */
     public function view(User $user, Comment $comment): bool
     {
-        return false;
+        $task = $comment->commentable;
+        return $user->id === $task->created_by_id || 
+               $user->id === $task->assigned_to_id;
     }
 
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user): bool
+    public function create(User $user, Task $task): bool
     {
-        return false;
+        return $user->id === $task->created_by_id || 
+               $user->id === $task->assigned_to_id;
     }
 
     /**
@@ -37,7 +44,7 @@ class CommentPolicy
      */
     public function update(User $user, Comment $comment): bool
     {
-        return false;
+        return $user->id === $comment->user_id;
     }
 
     /**
@@ -45,7 +52,7 @@ class CommentPolicy
      */
     public function delete(User $user, Comment $comment): bool
     {
-        return false;
+        return $user->id === $comment->user_id;
     }
 
     /**
@@ -53,7 +60,7 @@ class CommentPolicy
      */
     public function restore(User $user, Comment $comment): bool
     {
-        return false;
+        return $user->id === $comment->user_id;
     }
 
     /**
@@ -61,6 +68,6 @@ class CommentPolicy
      */
     public function forceDelete(User $user, Comment $comment): bool
     {
-        return false;
+        return $user->id === $comment->user_id;
     }
 }
